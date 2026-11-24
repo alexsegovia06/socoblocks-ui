@@ -6,7 +6,7 @@
   padding: 30px;
   border: 1px solid var(--ib-border);
   border-radius: 18px;
-  background: #fff;
+  background: var(--ib-surface);
   box-shadow: 0 1px 3px rgba(22, 25, 44, 0.04);
 }
 
@@ -15,7 +15,7 @@
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #8a94a6;
+  color: var(--ib-muted);
 }
 
 .stat-card__value {
@@ -34,7 +34,7 @@
 
 .stat-card__value span {
   font-size: 15px;
-  color: #8a94a6;
+  color: var(--ib-muted);
 }
 
 .stat-card__footer {
@@ -56,20 +56,93 @@
 }
 
 .stat-card--green .stat-card__icon {
-  background: #e8f6ee;
-  color: #2f9a63;
+  background: var(--ib-success-soft);
+  color: var(--ib-success);
 }
 
 .stat-card--slate .stat-card__icon {
-  background: #eef1f5;
-  color: #34495e;
+  background: var(--ib-chip);
+  color: var(--ib-text-2);
 }
 
 .stat-card--amber .stat-card__icon {
-  background: #fdf4dd;
+  background: var(--ib-warn-soft);
   color: #e3a33b;
 }
 
 .stat-card--amber .stat-card__value strong {
   color: #e3a33b;
+}
+
+@media (max-width: 1024px) {
+  .stat-card {
+    padding: 24px;
+  }
+
+  .stat-card__label {
+    font-size: 12px;
+  }
+
+  .stat-card__value strong {
+    font-size: 32px;
+  }
+
+  .stat-card__icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .stat-card {
+    padding: 22px;
+    border-radius: 16px;
+  }
+
+  .stat-card__value strong {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 425px) {
+  .stat-card {
+    gap: 12px;
+    padding: 18px 16px;
+  }
+
+  .stat-card__label {
+    font-size: 11px;
+    letter-spacing: 0.6px;
+  }
+
+  .stat-card__value strong {
+    font-size: 26px;
+  }
+
+  .stat-card__value span,
+  .stat-card__footer {
+    font-size: 13px;
+  }
+
+  .stat-card__icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 320px) {
+  .stat-card {
+    padding: 16px 12px;
+  }
+
+  .stat-card__value strong {
+    font-size: 22px;
+  }
+
+  .stat-card__icon {
+    width: 40px;
+    height: 40px;
+  }
 }

@@ -5,7 +5,7 @@
   padding: 4px;
   border: 1px solid var(--ib-border);
   border-radius: 14px;
-  background: #f1f3f6;
+  background: var(--ib-media);
 }
 
 .tabs__item {
@@ -14,14 +14,49 @@
   text-align: center;
   font-size: 14px;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--ib-text-2);
   text-decoration: none;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .tabs__item--active {
-  background: #fff;
+  background: var(--ib-surface);
   color: var(--ib-ink);
   font-weight: 700;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 1024px) {
+  .tabs__item {
+    padding: 10px 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .tabs {
+    border-radius: 12px;
+  }
+
+  .tabs__item {
+    border-radius: 9px;
+  }
+}
+
+@media (max-width: 425px) {
+  .tabs__item {
+    padding: 9px 0;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 320px) {
+  .tabs {
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .tabs__item {
+    padding: 8px 0;
+    font-size: 13px;
+  }
 }
