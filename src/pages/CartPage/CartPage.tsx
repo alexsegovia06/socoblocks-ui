@@ -15,11 +15,11 @@ export default function CartPage() {
 
   function vaciarCarrito() {
     const antes = items
-    vaciar()
-    toast.info('Vaciaste tu carrito.', { accion: { texto: 'Deshacer', onClick: () => restaurar(antes) } })
+    void vaciar()
+    toast.info('Vaciaste tu carrito.', { accion: { texto: 'Deshacer', onClick: () => void restaurar(antes) } })
   }
 
-  if (cargando && unidades > 0) {
+  if (cargando) {
     return (
       <main className="carrito-pagina">
         <p className="muted">Cargando tu carrito…</p>

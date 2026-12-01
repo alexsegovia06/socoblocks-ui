@@ -50,7 +50,7 @@ export default function CartDrawer() {
           </button>
         </header>
 
-        {cargando && lineas.length === 0 && unidades > 0 ? (
+        {cargando && lineas.length === 0 ? (
           <p className="cart-drawer__estado">Cargando tu carrito…</p>
         ) : lineas.length === 0 ? (
           <div className="cart-drawer__vacio">
