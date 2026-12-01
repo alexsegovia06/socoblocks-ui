@@ -108,7 +108,7 @@ export default function CheckoutPage() {
       metodoPago: metodo,
     })
     setConfirmado(pedido)
-    vaciar()
+    void vaciar()
     toast.exito(`Pedido ${pedido.folio} confirmado.`)
   }
 

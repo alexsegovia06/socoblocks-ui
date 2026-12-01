@@ -35,8 +35,8 @@ export default function App() {
           <Route path="/register" element={<RegisterPage />} />
         </Route>
 
-        {/* Carrito y pago: cualquier rol con sesión */}
-        <Route element={<RequireRole roles={['COLECCIONISTA', 'VENDEDOR', 'ADMIN']} />}>
+        {/* Carrito y pago: coleccionista y vendedor (la API no le da carrito al admin) */}
+        <Route element={<RequireRole roles={['COLECCIONISTA', 'VENDEDOR']} />}>
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
         </Route>

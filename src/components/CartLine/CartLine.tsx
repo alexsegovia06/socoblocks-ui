@@ -16,16 +16,16 @@ interface Props {
 }
 
 export default function CartLine({ linea, compacta = false, onNavegar }: Props) {
-  const { agregar, cambiarCantidad, quitar } = useCarrito()
+  const { cambiarCantidad, quitar, restaurar } = useCarrito()
   const toast = useToast()
   const [sinImagen, setSinImagen] = useState(false)
   const { set, cantidad, sinStockSuficiente } = linea
   const destino = `/products/${set.id}`
 
   function quitarDelCarrito() {
-    quitar(set.id)
+    void quitar(set.id)
     toast.info(`${set.nombre} se quitó del carrito.`, {
-      accion: { texto: 'Deshacer', onClick: () => agregar(set, cantidad) },
+      accion: { texto: 'Deshacer', onClick: () => void restaurar([{ setId: set.id, cantidad }]) },
     })
   }
 
@@ -60,7 +60,7 @@ export default function CartLine({ linea, compacta = false, onNavegar }: Props) 
               type="button"
               aria-label={`Quitar una unidad de ${set.nombre}`}
               disabled={cantidad <= 1}
-              onClick={() => cambiarCantidad(set.id, cantidad - 1)}
+              onClick={() => void cambiarCantidad(set.id, cantidad - 1)}
             >
               <Minus size={14} />
             </button>
@@ -71,7 +71,7 @@ export default function CartLine({ linea, compacta = false, onNavegar }: Props) 
               type="button"
               aria-label={`Agregar una unidad de ${set.nombre}`}
               disabled={cantidad >= set.stock}
-              onClick={() => cambiarCantidad(set.id, cantidad + 1)}
+              onClick={() => void cambiarCantidad(set.id, cantidad + 1)}
             >
               <Plus size={14} />
             </button>
