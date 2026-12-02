@@ -48,7 +48,7 @@ export default function Navbar() {
   }
 
   return (
-    <nav className="navbar">
+    <nav className={`navbar${user ? ' navbar--sesion' : ''}`}>
       <label className="navbar__search">
         <Search size={16} />
         <input type="text" placeholder="Buscar momentos virales (ej. Edgar, Se Vale, Ferras)..." />
@@ -81,7 +81,7 @@ export default function Navbar() {
             <span className="navbar__user" title={user.username}>
               {recortar(user.username)}
             </span>
-            <button type="button" className="navbar__session" onClick={salir}>
+            <button type="button" className="navbar__session" onClick={salir} title={`Cerrar sesión (${user.username})`}>
               <LogOut size={14} />
               Salir
             </button>

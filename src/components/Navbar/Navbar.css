@@ -1,5 +1,6 @@
 .navbar {
   flex: 1;
+  min-width: 0; /* sin esto la fila no se encoge y empuja las acciones fuera de la pantalla */
   display: flex;
   align-items: center;
   gap: 32px;
@@ -10,6 +11,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 150px;
   max-width: 610px;
   height: 46px;
   padding: 0 16px;
@@ -21,6 +23,8 @@
 
 .navbar__search input {
   flex: 1;
+  min-width: 0;
+  width: 100%;
   padding: 0;
   border: none;
   outline: none;
@@ -39,10 +43,12 @@
 }
 
 .navbar__actions {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 26px;
   margin-left: auto;
+  white-space: nowrap;
 }
 
 .navbar__link {
@@ -103,7 +109,10 @@
   color: var(--ib-red);
 }
 
+/* Con sesión hay 5-6 links + Salir y el header mide máx. 1280px: el correo no cabe en la fila,
+   así que en escritorio se oculta (queda en el tooltip de Salir) y solo se ve en el menú del teléfono */
 .navbar__user {
+  display: none;
   font-size: 13px;
   font-weight: 600;
   color: var(--ib-muted);
@@ -144,6 +153,60 @@
   background: var(--ib-field);
   color: var(--ib-ink);
   cursor: pointer;
+}
+
+/* Con sesión iniciada (5-6 links + Salir) la fila ya no cabe por debajo de ~1200px:
+   desde ahí se usa el menú hamburguesa. Sin sesión solo hay 2 opciones y se espera hasta 425px. */
+@media (max-width: 1200px) {
+  .navbar--sesion .navbar__burger {
+    display: grid;
+  }
+
+  .navbar--sesion .navbar__menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 10px 16px 16px;
+    border-bottom: 1px solid var(--ib-border);
+    background: var(--ib-surface);
+    box-shadow: 0 12px 24px rgba(22, 25, 44, 0.12);
+  }
+
+  .navbar--sesion .navbar__menu--abierto {
+    display: flex;
+  }
+
+  .navbar--sesion .navbar__menu .navbar__link {
+    padding: 12px 10px;
+    border-radius: 10px;
+    font-size: 15px;
+  }
+
+  .navbar--sesion .navbar__menu .navbar__link:hover,
+  .navbar--sesion .navbar__menu .navbar__link.active {
+    background: var(--ib-field);
+  }
+
+  .navbar--sesion .navbar__user {
+    display: block;
+    margin-top: 6px;
+    padding: 10px 10px 4px;
+    border-top: 1px solid var(--ib-border);
+    font-size: 13px;
+  }
+
+  .navbar--sesion .navbar__session {
+    justify-content: center;
+    margin-top: 6px;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
 }
 
 @media (max-width: 1024px) {
@@ -219,6 +282,7 @@
   }
 
   .navbar__user {
+    display: block;
     margin-top: 6px;
     padding: 10px 10px 4px;
     border-top: 1px solid var(--ib-border);
