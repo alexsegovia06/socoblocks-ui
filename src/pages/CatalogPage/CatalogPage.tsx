@@ -4,6 +4,7 @@ import { useAgregarAlCarrito } from '../../carrito/useAgregarAlCarrito.ts'
 import Hero from '../../components/Hero/Hero.tsx'
 import Filters from '../../components/Filters/Filters.tsx'
 import SetsSection from '../../components/SetsSection/SetsSection.tsx'
+import Sorpresa from '../../components/Sorpresa/Sorpresa.tsx'
 import { FILTROS_INICIALES, HERO_DESTACADO, topeDePrecio } from '../../data/sets.ts'
 import type { FiltrosState, SetColeccionable } from '../../data/sets.ts'
 import './CatalogPage.css'
@@ -26,6 +27,9 @@ export default function CatalogPage() {
   return (
     <main className="catalogo">
       {destacado && <Hero set={destacado} />}
+
+      {/* Caja misteriosa: aparece cuando ya hay catálogo */}
+      {!cargando && sets.length > 0 && <Sorpresa sets={sets} onAgregar={(set) => agregarAlCarrito(set)} />}
 
       <div className="catalogo__cuerpo">
         <Filters filtros={filtros} tope={topeDePrecio(sets)} onChange={setFiltros} onLimpiar={() => setFiltros(FILTROS_INICIALES)} />
