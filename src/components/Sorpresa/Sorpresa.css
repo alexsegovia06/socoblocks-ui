@@ -1,0 +1,471 @@
+/* ---------- Franja del catálogo ---------- */
+.sorpresa-franja {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  border: 1px solid var(--ib-border);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 12% 50%, rgba(245, 179, 1, 0.16), transparent 45%),
+    var(--ib-surface);
+}
+
+.sorpresa-franja__mini {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #e4473f, #b8302b);
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.18);
+  color: #fff;
+  font-size: 28px;
+  font-weight: 800;
+  animation: sorpresa-asomo 3.2s ease-in-out infinite;
+}
+
+.sorpresa-franja__texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.sorpresa-franja__texto h2 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+
+.sorpresa-franja__texto p {
+  margin-top: 2px;
+  color: var(--ib-text-2);
+  font-size: 14px;
+}
+
+.sorpresa-franja__boton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ib-ink);
+  color: var(--ib-surface);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sorpresa-franja__boton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+}
+
+.sorpresa-franja__boton:disabled {
+  background: var(--ib-disabled);
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .sorpresa-franja {
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+
+  .sorpresa-franja__boton {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ---------- Modal ---------- */
+.sorpresa {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.sorpresa__fondo {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 12, 22, 0.62);
+  backdrop-filter: blur(3px);
+  animation: sorpresa-aparece 0.2s ease;
+}
+
+.sorpresa__panel {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 36px 28px 28px;
+  border-radius: 26px;
+  background: var(--ib-surface);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  animation: sorpresa-sube 0.25s ease;
+}
+
+.sorpresa__cerrar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ib-field);
+  color: var(--ib-text-2);
+  cursor: pointer;
+}
+
+.sorpresa__titulo {
+  margin: 0;
+  font-size: 24px;
+}
+
+.sorpresa__sub {
+  margin-top: 4px;
+  color: var(--ib-muted);
+  font-size: 14px;
+}
+
+.sorpresa__escena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ---------- La caja ---------- */
+.sorpresa-caja {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  margin: 40px 0 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: sorpresa-flota 2.6s ease-in-out infinite;
+}
+
+.sorpresa-caja:disabled {
+  cursor: default;
+}
+
+.sorpresa-caja:focus-visible {
+  outline: 3px solid var(--ib-info);
+  outline-offset: 8px;
+  border-radius: 12px;
+}
+
+.sorpresa-caja__cuerpo {
+  position: absolute;
+  inset: 34px 8px 0;
+  display: grid;
+  place-items: center;
+  border-radius: 6px 6px 14px 14px;
+  background: linear-gradient(160deg, #e4473f, #b8302b);
+  box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.16), 0 14px 24px rgba(184, 48, 43, 0.28);
+}
+
+.sorpresa-caja__lazo {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 22px;
+  transform: translateX(-50%);
+  background: #f5b301;
+}
+
+.sorpresa-caja__signo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #fff;
+  color: #b8302b;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* La tapa es un bloque con tres botones arriba */
+.sorpresa-caja__tapa {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-evenly;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ef5a52, #cf3a33);
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.15);
+  transform-origin: 15% 100%;
+}
+
+.sorpresa-caja__tapa::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 22px;
+  transform: translateX(-50%);
+  background: #f5b301;
+}
+
+.sorpresa-caja__tapa i {
+  width: 22px;
+  height: 12px;
+  margin-top: -10px;
+  border-radius: 5px 5px 2px 2px;
+  background: #ef5a52;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+}
+
+/* Abriendo: tiembla cada vez más fuerte y la tapa sale disparada */
+.sorpresa-caja--abriendo {
+  animation: sorpresa-tiembla 0.9s ease-in both;
+}
+
+.sorpresa-caja--abriendo .sorpresa-caja__tapa {
+  animation: sorpresa-tapa 0.5s 0.85s cubic-bezier(0.3, 0.6, 0.4, 1) forwards;
+}
+
+.sorpresa-caja__piezas {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.sorpresa-pieza {
+  position: absolute;
+  width: calc(16px * var(--ancho));
+  height: 12px;
+  margin: -6px 0 0 calc(-8px * var(--ancho));
+  border-radius: 3px;
+  background: var(--color);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  opacity: 0;
+  animation: sorpresa-pieza 0.65s 0.85s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+/* ---------- Revelado ---------- */
+.sorpresa__revelado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: sorpresa-revela 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.sorpresa__etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--ib-warn-soft);
+  color: var(--ib-warn-ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.sorpresa__media {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--ib-media);
+}
+
+.sorpresa__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sorpresa__visual {
+  font-size: 64px;
+}
+
+.sorpresa__categoria {
+  margin-top: 16px;
+  color: var(--ib-accent-ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.sorpresa__nombre {
+  margin: 4px 0 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.sorpresa__datos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--ib-text-2);
+  font-size: 14px;
+}
+
+.sorpresa__datos strong {
+  color: var(--ib-ink);
+}
+
+.sorpresa__datos span {
+  color: var(--ib-disabled);
+}
+
+.sorpresa__acciones {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 22px;
+}
+
+.sorpresa__accion {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--ib-border);
+  border-radius: 12px;
+  background: var(--ib-surface);
+  color: var(--ib-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sorpresa__accion--principal {
+  flex: 1.4;
+  border-color: var(--ib-red);
+  background: var(--ib-red);
+  color: #fff;
+}
+
+.sorpresa__accion--principal:hover {
+  background: var(--ib-red-dark);
+}
+
+.sorpresa__escena .sorpresa__accion {
+  flex: none;
+  min-width: 200px;
+}
+
+.sorpresa__otra {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: var(--ib-text-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sorpresa__otra:hover {
+  color: var(--ib-ink);
+}
+
+@media (max-width: 420px) {
+  .sorpresa__acciones {
+    flex-direction: column;
+  }
+}
+
+/* ---------- Animaciones ---------- */
+@keyframes sorpresa-aparece {
+  from { opacity: 0; }
+}
+
+@keyframes sorpresa-sube {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+}
+
+@keyframes sorpresa-flota {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes sorpresa-asomo {
+  0%, 80%, 100% { transform: rotate(0); }
+  85% { transform: rotate(-8deg); }
+  90% { transform: rotate(8deg); }
+  95% { transform: rotate(-4deg); }
+}
+
+@keyframes sorpresa-tiembla {
+  0% { transform: translate(0, 0) rotate(0); }
+  10% { transform: translate(-2px, 0) rotate(-2deg); }
+  20% { transform: translate(2px, 0) rotate(2deg); }
+  30% { transform: translate(-3px, -1px) rotate(-3deg); }
+  40% { transform: translate(3px, 1px) rotate(3deg); }
+  50% { transform: translate(-4px, -1px) rotate(-4deg); }
+  60% { transform: translate(4px, 1px) rotate(5deg); }
+  70% { transform: translate(-5px, -2px) rotate(-6deg); }
+  80% { transform: translate(5px, 0) rotate(6deg) scale(1.04); }
+  90% { transform: translate(0, 2px) scale(1.1, 0.9); }
+  100% { transform: translate(0, -4px) scale(0.96, 1.06); }
+}
+
+@keyframes sorpresa-tapa {
+  to { transform: translate(40px, -120px) rotate(-55deg); opacity: 0; }
+}
+
+@keyframes sorpresa-pieza {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--giro)) scale(1); }
+}
+
+@keyframes sorpresa-revela {
+  from { opacity: 0; transform: scale(0.85); }
+}
+
+/* Movimiento reducido: sin temblores ni piezas volando */
+@media (prefers-reduced-motion: reduce) {
+  .sorpresa-franja__mini,
+  .sorpresa-caja,
+  .sorpresa-caja--abriendo,
+  .sorpresa-caja--abriendo .sorpresa-caja__tapa,
+  .sorpresa__panel,
+  .sorpresa__fondo,
+  .sorpresa__revelado {
+    animation: none;
+  }
+
+  .sorpresa-pieza {
+    display: none;
+  }
+}
