@@ -18,6 +18,12 @@ const CATEGORIAS_API: Record<string, CategoriaId> = {
   ENTREVISTAS: 'entrevistas'
 }
 
+export const CATEGORIA_A_API: Record<CategoriaId, string> = {
+  tv: 'TV_NACIONAL',
+  clasicos: 'CLASICO_INTERNET',
+  entrevistas: 'ENTREVISTAS',
+}
+
 export function toSet(s: SetApi): SetColeccionable {
   return {
     id: s.id,

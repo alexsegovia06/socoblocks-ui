@@ -1,6 +1,7 @@
-import { useListaDeSets } from '../listas/useListaDeSets.ts'
+import { useListas } from '../listas/listasContext.ts'
+import { useListaAlDia } from '../listas/useListaAlDia.ts'
 
 // Sets que el usuario quiere conseguir
 export function useWishlist() {
-  return useListaDeSets('wishlist')
+  return useListaAlDia(useListas().wishlist)
 }

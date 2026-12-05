@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import OpcionList from '../OpcionList/OpcionList.tsx'
-import { CATEGORIAS, FILTROS_INICIALES, PRECIO_MAX, PRECIO_MIN, formatoPrecio } from '../../data/sets.ts'
+import { CATEGORIAS, PRECIO_MIN, PRECIO_PASO, formatoPrecio } from '../../data/sets.ts'
 import type { CategoriaId, FiltrosState } from '../../data/sets.ts'
 import './Filters.css'
 
 interface Props {
   filtros: FiltrosState
+  // Calculado a partir del catálogo cargado
+  tope: number
   onChange: (filtros: FiltrosState) => void
   onLimpiar: () => void
 }
@@ -16,14 +18,15 @@ const OPCIONES_CATEGORIA = [
   ...CATEGORIAS.map((c) => ({ value: c.id, label: c.nombre })),
 ]
 
-export default function Filters({ filtros, onChange, onLimpiar }: Props) {
+export default function Filters({ filtros, tope, onChange, onLimpiar }: Props) {
+  const precio = Math.min(filtros.precioMax ?? tope, tope)
   // "Todas" está marcada cuando no hay ninguna categoría elegida.
   const seleccionadas = filtros.categorias.length === 0 ? ['todas'] : filtros.categorias
   // En teléfono los filtros van plegados para no ocupar media pantalla
   const [abierto, setAbierto] = useState(false)
   const activos =
     filtros.categorias.length +
-    (filtros.precioMax !== FILTROS_INICIALES.precioMax ? 1 : 0) +
+    (filtros.precioMax !== null ? 1 : 0) +
     (filtros.soloStock ? 1 : 0)
 
   function toggleCategoria(value: string) {
@@ -74,21 +77,25 @@ export default function Filters({ filtros, onChange, onLimpiar }: Props) {
           <label className="filtros__label" htmlFor="filtro-precio">
             Precio máximo
           </label>
-          <span className="filtros__valor">{formatoPrecio(filtros.precioMax)} MXN</span>
+          <span className="filtros__valor">{formatoPrecio(precio)} MXN</span>
         </div>
         <input
           id="filtro-precio"
           className="filtros__range"
           type="range"
           min={PRECIO_MIN}
-          max={PRECIO_MAX}
-          step={50}
-          value={filtros.precioMax}
-          onChange={(e) => onChange({ ...filtros, precioMax: Number(e.target.value) })}
+          max={tope}
+          step={PRECIO_PASO}
+          value={precio}
+          // En el extremo derecho no hay tope: así un set más caro que llegue después tampoco se oculta
+          onChange={(e) => {
+            const valor = Number(e.target.value)
+            onChange({ ...filtros, precioMax: valor >= tope ? null : valor })
+          }}
         />
         <div className="filtros__rango">
           <span>{formatoPrecio(PRECIO_MIN)} MXN</span>
-          <span>{formatoPrecio(PRECIO_MAX)} MXN</span>
+          <span>{formatoPrecio(tope)} MXN</span>
         </div>
       </div>
 

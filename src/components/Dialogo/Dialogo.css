@@ -1,0 +1,39 @@
+.dialogo {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  margin: auto;
+  padding: 24px;
+  overflow-y: auto;
+  border: 1px solid var(--ib-border);
+  border-radius: 18px;
+  background: var(--ib-surface);
+  color: var(--ib-ink);
+}
+
+.dialogo::backdrop {
+  background: rgba(10, 12, 20, 0.55);
+}
+
+.dialogo h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.dialogo__acciones {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.dialogo__acciones button {
+  background: var(--ib-red);
+  color: #fff;
+}
+
+.dialogo__acciones button.dialogo__cancelar {
+  background: var(--ib-field);
+  color: var(--ib-ink);
+}

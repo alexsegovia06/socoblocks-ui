@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, BellRing, Blocks, Heart, Package, Puzzle, ShoppingBag } from 'lucide-react'
 import { useAuth } from '../../../auth/AuthContext.tsx'
 import { useCatalogo } from '../../../catalogo/useCatalogo.ts'
 import { useAgregarAlCarrito } from '../../../carrito/useAgregarAlCarrito.ts'
 import { useColection } from '../../../colection/useColection.ts'
+import ErrorCarga from '../../../components/ErrorCarga/ErrorCarga.tsx'
 import OrderStatus from '../../../components/OrderStatus/OrderStatus.tsx'
 import ProfileSection, { FilaSet } from '../../../components/ProfileSection/ProfileSection.tsx'
 import StockTag from '../../../components/StockTag/StockTag.tsx'
 import { formatoPrecio } from '../../../data/sets.ts'
-import type { SetColeccionable } from '../../../data/sets.ts'
-import { formatoFecha, leerPedidos } from '../../../pedidos/pedidos.ts'
+import { useRecurso } from '../../../datos/useRecurso.ts'
+import { RUTA_ORDENES, formatoFecha, type Orden } from '../../../pedidos/pedidosApi.ts'
 import { useWishlist } from '../../../wishlist/useWishlist.ts'
 import { guardarStockVisto, leerStockVisto } from '../../../wishlist/stockVisto.ts'
 import './UserHome.css'
@@ -26,21 +27,22 @@ export default function UserHome() {
   const wishlist = useWishlist()
   const coleccion = useColection()
   const agregarAlCarrito = useAgregarAlCarrito()
-  const pedidos = useMemo(() => (username ? leerPedidos(username) : []), [username])
+  const ordenes = useRecurso<Orden[]>(RUTA_ORDENES)
+  const pedidos = ordenes.datos ?? [] // el servidor los manda del más reciente al más antiguo
+  // Mientras no se sabe cuántos hay, no se muestra un 0
+  const cuentaPedidos = ordenes.cargando ? '…' : ordenes.error ? '—' : pedidos.length
 
   // Stock que se vio la última vez que entró aquí (se lee una sola vez, al abrir la página)
   const [stockVisto] = useState(() => (username ? leerStockVisto(username) : {}))
 
-  const enWishlist = wishlist.ids
-    .map((id) => catalogo.sets.find((s) => s.id === id))
-    .filter((s): s is SetColeccionable => s !== undefined)
-  const enColeccion = coleccion.ids
-    .map((id) => catalogo.sets.find((s) => s.id === id))
-    .filter((s): s is SetColeccionable => s !== undefined)
+  const enWishlist = wishlist.sets
+  const enColeccion = coleccion.sets
+  const cuentaWishlist = wishlist.cargando ? '…' : wishlist.error ? '—' : enWishlist.length
+  const cuentaColeccion = coleccion.cargando ? '…' : coleccion.error ? '—' : enColeccion.length
 
   // Sets de la wishlist que se pueden comprar ya, con los que acaban de regresar primero
   const novedades = enWishlist
-    .filter((s) => s.stock > 0)
+    .filter((s) => s.activo && s.stock > 0)
     .map((set) => ({
       set,
       tipo: (stockVisto[set.id] === 0 ? 'volvio' : set.stock <= 5 ? 'ultimas' : 'disponible') as Novedad,
@@ -52,16 +54,15 @@ export default function UserHome() {
   // Al terminar de cargar, se guarda el stock actual para comparar en la próxima visita
   useEffect(() => {
     if (!username || catalogo.cargando || catalogo.sets.length === 0) return
+    if (wishlist.cargando || wishlist.error) return
     const foto: Record<number, number> = {}
-    for (const id of wishlist.ids) {
-      const set = catalogo.sets.find((s) => s.id === id)
-      if (set) foto[id] = set.stock
-    }
+    for (const set of enWishlist) foto[set.id] = set.stock
     guardarStockVisto(username, foto)
-  }, [username, catalogo.cargando, catalogo.sets, wishlist.ids])
+  }, [username, catalogo.cargando, catalogo.sets, wishlist.cargando, wishlist.error, enWishlist])
 
   const total = catalogo.sets.length
-  const porcentaje = total === 0 ? 0 : Math.round((enColeccion.length / total) * 100)
+  const delCatalogo = enColeccion.filter((s) => catalogo.sets.some((c) => c.id === s.id)).length
+  const porcentaje = total === 0 ? 0 : Math.round((delCatalogo / total) * 100)
   const piezas = enColeccion.reduce((suma, s) => suma + s.piezas, 0)
 
   return (
@@ -72,11 +73,41 @@ export default function UserHome() {
       </header>
 
       <section className="user-home__stats" aria-label="Resumen">
-        <Dato icono={<Blocks size={20} />} valor={enColeccion.length} etiqueta="En tu colección" pie={`${porcentaje}% del catálogo`} />
-        <Dato icono={<Heart size={20} />} valor={enWishlist.length} etiqueta="En tu wishlist" pie={agotados > 0 ? `${agotados} agotados` : 'Todos disponibles'} />
-        <Dato icono={<Package size={20} />} valor={pedidos.length} etiqueta="Pedidos" pie={pedidos[0] ? `Último: ${formatoFecha(pedidos[0].fecha)}` : 'Aún sin compras'} />
-        <Dato icono={<Puzzle size={20} />} valor={piezas.toLocaleString('es-MX')} etiqueta="Piezas armadas" pie="Sumando tu colección" />
+        <Dato
+          icono={<Blocks size={20} />}
+          valor={cuentaColeccion}
+          etiqueta="En tu colección"
+          pie={coleccion.error ? 'No se pudo cargar' : `${porcentaje}% del catálogo`}
+        />
+        <Dato
+          icono={<Heart size={20} />}
+          valor={cuentaWishlist}
+          etiqueta="En tu wishlist"
+          pie={wishlist.error ? 'No se pudo cargar' : agotados > 0 ? `${agotados} agotados` : 'Todos disponibles'}
+        />
+        <Dato
+          icono={<Package size={20} />}
+          valor={cuentaPedidos}
+          etiqueta="Pedidos"
+          pie={
+            ordenes.cargando
+              ? 'Cargando…'
+              : ordenes.error
+                ? 'No se pudieron cargar'
+                : pedidos[0]
+                  ? `Último: ${formatoFecha(pedidos[0].createdAt)}`
+                  : 'Aún sin compras'
+          }
+        />
+        <Dato
+          icono={<Puzzle size={20} />}
+          valor={coleccion.cargando ? '…' : coleccion.error ? '—' : piezas.toLocaleString('es-MX')}
+          etiqueta="Piezas armadas"
+          pie="Sumando tu colección"
+        />
       </section>
+
+      {coleccion.error && <ErrorCarga mensaje={coleccion.error} onReintentar={coleccion.recargar} />}
 
       <ProfileSection
         id="novedades-titulo"
@@ -84,8 +115,10 @@ export default function UserHome() {
         icono={<BellRing size={18} />}
         contador={`${novedades.length} disponibles`}
       >
-        {catalogo.cargando ? (
+        {catalogo.cargando || wishlist.cargando ? (
           <p className="muted">Revisando el stock…</p>
+        ) : wishlist.error ? (
+          <ErrorCarga mensaje={wishlist.error} onReintentar={wishlist.recargar} />
         ) : novedades.length === 0 ? (
           <div className="seccion-perfil__vacio">
             <p>
@@ -125,25 +158,29 @@ export default function UserHome() {
         id="ultimos-pedidos-titulo"
         titulo="Últimos pedidos"
         icono={<Package size={18} />}
-        contador={`${pedidos.length} en total`}
+        contador={`${cuentaPedidos} en total`}
       >
-        {pedidos.length === 0 ? (
+        {ordenes.cargando ? (
+          <p className="muted">Cargando tus pedidos…</p>
+        ) : ordenes.error ? (
+          <ErrorCarga mensaje={ordenes.error} onReintentar={ordenes.reintentar} />
+        ) : pedidos.length === 0 ? (
           <div className="seccion-perfil__vacio">
-            <p>Cuando compres un set, aquí verás en qué va tu envío.</p>
+            <p>Cuando compres un set, aquí verás tu pedido.</p>
           </div>
         ) : (
           <>
             <ul className="user-home__pedidos">
               {pedidos.slice(0, 3).map((p) => (
-                <li key={p.folio}>
+                <li key={p.id}>
                   <div>
-                    <strong>{p.folio}</strong>
+                    <strong>Pedido #{p.id}</strong>
                     <small>
-                      {formatoFecha(p.fecha)} · {p.lineas.length} {p.lineas.length === 1 ? 'set' : 'sets'}
+                      {formatoFecha(p.createdAt)} · {p.items.length} {p.items.length === 1 ? 'set' : 'sets'}
                     </small>
                   </div>
                   <strong>{formatoPrecio(p.total)}</strong>
-                  <OrderStatus estado={p.estado} />
+                  <OrderStatus estado={p.status} />
                 </li>
               ))}
             </ul>

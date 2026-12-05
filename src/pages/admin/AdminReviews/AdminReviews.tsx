@@ -43,8 +43,8 @@ export default function AdminReviews() {
 
       <p className="admin-page__aviso" role="status">
         <Info size={16} />
-        Las reseñas todavía son datos de ejemplo: el backend aún no tiene endpoint de reseñas. Lo que ocultes aquí
-        deja de verse en el detalle del set en este navegador.
+        Esta lista son datos de ejemplo: el backend no tiene endpoint para listar ni moderar todas las reseñas.
+        Lo que ocultes aquí no afecta a las reseñas reales del detalle del set.
       </p>
 
       <div className="admin-page__barra">

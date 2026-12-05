@@ -58,6 +58,10 @@ interface CarritoValue {
   // Vuelve a agregar una lista de items (para "Deshacer")
   restaurar: (items: Pick<ItemCarrito, 'setId' | 'cantidad'>[]) => Promise<void>
   recargar: () => Promise<void>
+  // No se pudo traer el carrito del servidor (se limpia al lograrlo)
+  error: string | null
+  // Espera a que lleguen los cambios en camino. false = alguno falló y el carrito ya no es el que se veía
+  esperarPendientes: () => Promise<boolean>
   // Panel lateral
   abierto: boolean
   abrir: () => void
@@ -91,6 +95,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ItemCarrito[]>([])
   const [cargando, setCargando] = useState(disponible)
   const [abierto, setAbierto] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   // Al cambiar de sesión (login/logout) se empieza de cero con el carrito de ese usuario
   const [dueno, setDueno] = useState(username)
@@ -99,6 +104,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
     setItems([])
     setCargando(disponible)
     setAbierto(false)
+    setError(null)
   }
 
   // Lo que se ve en pantalla (incluye cambios optimistas todavía no confirmados)
@@ -108,6 +114,8 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
   // Peticiones en cola y la cola misma
   const pendientesRef = useRef(0)
   const colaRef = useRef<Promise<unknown>>(Promise.resolve())
+  // Cuántas peticiones han fallado (lo usa esperarPendientes)
+  const fallosRef = useRef(0)
   // Cada sesión tiene su número; lo que llegue de una sesión anterior se ignora
   const sesionRef = useRef(0)
 
@@ -137,7 +145,9 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
         mostrar(servidorRef.current)
       })
       .catch((e) => {
-        if (sesion === sesionRef.current) toast.error(mensajeDeError(e))
+        if (sesion !== sesionRef.current) return
+        setError(mensajeDeError(e))
+        toast.error(mensajeDeError(e))
       })
       .finally(() => {
         if (sesion === sesionRef.current) setCargando(false)
@@ -156,9 +166,13 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
         let error: unknown = null
         try {
           const cart = await peticion()
-          if (cart && sesion === sesionRef.current) servidorRef.current = aItems(cart)
+          if (cart && sesion === sesionRef.current) {
+            servidorRef.current = aItems(cart)
+            setError(null)
+          }
         } catch (e) {
           error = e
+          fallosRef.current++
         }
         if (sesion !== sesionRef.current) return
 
@@ -192,6 +206,13 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
     () => encolar(() => fetchRef.current<CartApi>(RUTA)).catch(() => {}),
     [encolar],
   )
+
+  const esperarPendientes = useCallback(async () => {
+    const antes = fallosRef.current
+    // Mientras se espera pueden entrar más cambios a la cola
+    while (pendientesRef.current > 0) await colaRef.current
+    return fallosRef.current === antes
+  }, [])
 
   const agregar = useCallback(
     async (set: SetColeccionable, cantidad = 1) => {
@@ -297,11 +318,13 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
       vaciar,
       restaurar,
       recargar,
+      error,
+      esperarPendientes,
       abierto,
       abrir,
       cerrar,
     }),
-    [items, cargando, disponible, agregar, cambiarCantidad, quitar, vaciar, restaurar, recargar, abierto, abrir, cerrar],
+    [items, cargando, disponible, agregar, cambiarCantidad, quitar, vaciar, restaurar, recargar, error, esperarPendientes, abierto, abrir, cerrar],
   )
 
   return <CarritoContext.Provider value={value}>{children}</CarritoContext.Provider>

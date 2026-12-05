@@ -5,6 +5,7 @@ import StockTag from '../StockTag/StockTag.tsx'
 import AddButton from '../AddButton/AddButton.tsx'
 import { CATEGORIAS, formatoPrecio } from '../../data/sets.ts'
 import type { SetColeccionable } from '../../data/sets.ts'
+import { useResumenResenas } from '../../resenas/useResumenResenas.ts'
 import './SetCard.css'
 
 interface Props {
@@ -16,6 +17,13 @@ export default function SetCard({ set, onAgregar }: Props) {
   // Si la imagen no existe o falla, el espacio queda en blanco.
   const [sinImagen, setSinImagen] = useState(false)
   const categoria = CATEGORIAS.find((c) => c.id === set.categoria)
+  const { resumen, cargando } = useResumenResenas(set.id)
+  const promedio = resumen?.promedio ?? 0
+  // Sin dato (cargando o falló) no se muestra un 0.0 que parezca una mala calificación
+  const textoPromedio = resumen ? promedio.toFixed(1) : cargando ? '…' : '—'
+  const descripcion = resumen
+    ? `Calificación ${textoPromedio} de 5, ${resumen.cantidad} ${resumen.cantidad === 1 ? 'reseña' : 'reseñas'}`
+    : 'Calificación no disponible'
 
   return (
       <article className="set-card">
@@ -35,15 +43,18 @@ export default function SetCard({ set, onAgregar }: Props) {
             <Link to={`/products/${set.id}`}>{set.nombre}</Link>
           </h3>
 
-          <div className="set-card__rating" aria-label={`Calificación ${set.rating.toFixed(1)} de 5`}>
+          <div className="set-card__rating" role="img" aria-label={descripcion}>
             {[1, 2, 3, 4, 5].map((n) => (
                 <Star
                     key={n}
                     size={14}
-                    className={n <= Math.round(set.rating) ? 'set-card__star set-card__star--llena' : 'set-card__star'}
+                    className={n <= Math.round(promedio) ? 'set-card__star set-card__star--llena' : 'set-card__star'}
                 />
             ))}
-            <span>{set.rating.toFixed(1)}</span>
+            <span>
+              {textoPromedio}
+              {resumen && ` (${resumen.cantidad})`}
+            </span>
           </div>
 
           <div className="set-card__footer">
