@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Heart, Store, UserPlus } from 'lucide-react'
+import { ApiError } from '../../api.ts'
 import AuthHero from "../../components/AuthHero/AuthHero.tsx";
 import AuthTabs from "../../components/AuthTabs/AuthTabs.tsx"
 import { useAuth } from '../../auth/AuthContext'
@@ -19,7 +20,6 @@ const OPCIONES = [
 export default function RegisterPage() {
   const { register } = useAuth()
   const toast = useToast()
-  // TODO: nombre no se envía todavía: RegisterRequest del backend solo recibe username, password y role.
   const [nombre, setNombre] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -32,11 +32,13 @@ export default function RegisterPage() {
     setError('')
     setLoading(true)
     try {
-      await register(username, password, participacion)
+      await register(username, password, participacion, nombre.trim())
       toast.exito(`Cuenta creada. ¡Bienvenido a SocoBlocks, ${username}!`)
       // register hace login y PublicOnly redirige según el rol (homeFor).
     } catch (err) {
-      setError((err as Error).message)
+      // "Revisa los campos marcados" no dice cuáles: se muestran los mensajes de cada campo
+      const porCampo = err instanceof ApiError ? Object.values(err.errors) : []
+      setError(porCampo.length > 0 ? porCampo.join('. ') : (err as Error).message)
       setLoading(false)
     }
   }
@@ -61,6 +63,7 @@ export default function RegisterPage() {
                 onChange={(e) => setNombre(e.target.value)}
                 placeholder="Ej. Socorro Lomelí"
                 autoComplete="name"
+                maxLength={50}
                 required
               />
             </div>

@@ -8,12 +8,11 @@ import {
 import { api, ApiError } from "../api.ts";
 import type { Role, User } from "../types.ts";
 import { readToken } from "./jwt.ts";
-import { registrarAcceso } from "../usuarios/registro.ts";
 
 interface AuthValue {
   user: User | null;
   login: (username: string, password: string) => Promise<void>;
-  register: (username: string, password: string, role: Role) => Promise<void>;
+  register: (username: string, password: string, role: Role, nombre: string) => Promise<void>;
   logout: () => void;
   authFetch: <T>(path: string, options?: FetchOptions) => Promise<T>;
 }
@@ -52,10 +51,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveToken(res.accessToken);
   }
 
-  async function register(username: string, password: string, role: Role) {
+  async function register(username: string, password: string, role: Role, nombre: string) {
     await api("/api/auth/register", {
       method: "POST",
-      body: { username, password, role },
+      body: { username, password, role, nombre },
     });
     await login(username, password);
   }
@@ -73,13 +72,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw err;
     }
   }
-
-  // Recordar quién entra en este navegador (respaldo de la página de usuarios del admin)
-  const username = user?.username;
-  const role = user?.role;
-  useEffect(() => {
-    if (username && role) registrarAcceso(username, role);
-  }, [username, role]);
 
   // Log out automatically when the token expires.
   const expiresAt = claims?.exp;

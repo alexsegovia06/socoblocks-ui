@@ -316,9 +316,85 @@
   color: var(--ib-ink);
 }
 
-.seller-products__actions button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+/* Stock editable */
+.seller-products__stock-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seller-products__stock-form input {
+  width: 84px;
+  padding: 6px 8px;
+  border: 1px solid var(--ib-border);
+  font-family: inherit;
+  color: var(--ib-ink);
+  background-color: var(--ib-surface);
+}
+
+.seller-products__stock-form input.seller-products__stock--low {
+  background-color: var(--ib-danger-soft);
+  color: var(--ib-red);
+}
+
+.seller-products__stock-form button {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  background: var(--ib-success);
+  color: #fff;
+}
+
+/* Formulario de alta y edición (dentro del diálogo) */
+.set-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.set-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.set-form input,
+.set-form textarea,
+.set-form select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--ib-border);
+  border-radius: 10px;
+  background: var(--ib-field);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 400;
+  color: var(--ib-ink);
+}
+
+.set-form textarea {
+  resize: vertical;
+}
+
+.set-form [aria-invalid='true'] {
+  border-color: var(--ib-danger);
+}
+
+.set-form__error {
+  font-weight: 500;
+  color: var(--ib-danger);
+}
+
+.set-form__ancho {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 425px) {
+  .set-form {
+    grid-template-columns: 1fr;
+  }
 }
 
 .seller-products__new:disabled {

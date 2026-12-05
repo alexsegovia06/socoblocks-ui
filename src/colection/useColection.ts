@@ -1,6 +1,7 @@
-import { useListaDeSets } from '../listas/useListaDeSets.ts'
+import { useListas } from '../listas/listasContext.ts'
+import { useListaAlDia } from '../listas/useListaAlDia.ts'
 
 // Sets que el usuario ya tiene
 export function useColection() {
-  return useListaDeSets('coleccion')
+  return useListaAlDia(useListas().coleccion)
 }

@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { AuthProvider } from './auth/AuthContext.tsx'
 import { CarritoProvider } from './carrito/CarritoContext.tsx'
 import { ToastProvider } from './toast/ToastContext.tsx'
+import ListasProvider from './listas/ListasProvider.tsx'
 import App from './App.tsx'
 import './index.css'
 
@@ -13,7 +14,9 @@ createRoot(document.getElementById('root')!).render(
       <ToastProvider>
         <AuthProvider>
           <CarritoProvider>
-            <App />
+            <ListasProvider>
+              <App />
+            </ListasProvider>
           </CarritoProvider>
         </AuthProvider>
       </ToastProvider>

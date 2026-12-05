@@ -1,8 +1,9 @@
-import { ESTADO_PEDIDO } from '../../pedidos/pedidos.ts'
-import type { Pedido } from '../../pedidos/pedidos.ts'
+import { ESTADO_ORDEN, type EstadoOrden } from '../../pedidos/pedidosApi.ts'
 import './OrderStatus.css'
 
-// Etiqueta de color con el estado de un pedido. La usan el coleccionista, el vendedor y el admin.
-export default function OrderStatus({ estado }: { estado: Pedido['estado'] }) {
-  return <span className={`order-status order-status--${estado.toLowerCase()}`}>{ESTADO_PEDIDO[estado]}</span>
+// Etiqueta de color con el estado de una orden
+export default function OrderStatus({ estado }: { estado: EstadoOrden }) {
+  return (
+    <span className={`order-status order-status--${estado.toLowerCase()}`}>{ESTADO_ORDEN[estado] ?? estado}</span>
+  )
 }

@@ -12,12 +12,7 @@
   color: var(--ib-warn-ink);
 }
 
-.order-status--enviado {
-  background: var(--ib-info-soft);
-  color: var(--ib-info);
-}
-
-.order-status--entregado {
+.order-status--confirmada {
   background: var(--ib-success-soft);
   color: var(--ib-success);
 }

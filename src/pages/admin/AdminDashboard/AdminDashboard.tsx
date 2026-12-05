@@ -1,28 +1,18 @@
-import { useMemo } from "react";
-import { Link } from "react-router";
-import { ArrowRight, ClipboardCheck, DollarSign, MessageSquareWarning, Users } from "lucide-react";
+import { ClipboardCheck, DollarSign, MessageSquareWarning, Users } from "lucide-react";
 import { useCatalogo } from "../../../catalogo/useCatalogo.ts";
-import { useEstadoSets } from "../../../catalogo/useEstadoSets.ts";
 import ActionCard from "../../../components/ActionCard/ActionCard.tsx";
-import OrderStatus from "../../../components/OrderStatus/OrderStatus.tsx";
+import ErrorCarga from "../../../components/ErrorCarga/ErrorCarga.tsx";
+import NoDisponible from "../../../components/NoDisponible/NoDisponible.tsx";
 import StatCard from "../../../components/StatCard/StatCard.tsx";
 import StockAlert from "../../../components/StockAlert/StockAlert.tsx";
-import { formatoPrecio } from "../../../data/sets.ts";
-import { formatoFecha, leerTodosLosPedidos } from "../../../pedidos/pedidos.ts";
-import { leerUsuariosConocidos } from "../../../usuarios/registro.ts";
 import "./AdminDashboard.css";
 
-export default function AdminDashboard() {
-  const { sets } = useCatalogo();
-  const { estaActivo } = useEstadoSets();
-  const pedidos = useMemo(() => leerTodosLosPedidos(), []);
-  const usuarios = useMemo(() => leerUsuariosConocidos(), []);
+const SIN_DATOS = { value: "—", unit: "", footer: "No disponible todavía" };
 
-  const ventas = pedidos.reduce((suma, p) => suma + p.total, 0);
-  const pendientes = pedidos.filter((p) => p.estado === "PENDIENTE").length;
-  const porAprobar = sets.filter((s) => !estaActivo(s)).length;
-  const coleccionistas = usuarios.filter((u) => u.role === "COLECCIONISTA").length;
-  const vendedores = usuarios.filter((u) => u.role === "VENDEDOR").length;
+export default function AdminDashboard() {
+  const { sets, error, recargar } = useCatalogo();
+  // El admin no tiene endpoint de inventario: se revisa el catálogo publicado
+  const pocoStock = sets.filter((s) => s.stock <= 5);
 
   return (
     <div className="admin-dashboard">
@@ -32,48 +22,30 @@ export default function AdminDashboard() {
       </header>
 
       <section className="admin-dashboard__stats">
-        <StatCard
-          label="Usuarios"
-          value={String(usuarios.length)}
-          unit={usuarios.length === 1 ? "cuenta" : "cuentas"}
-          tone="slate"
-          icon={<Users size={28} />}
-          footer={`${coleccionistas} coleccionistas · ${vendedores} vendedores`}
-        />
-        <StatCard
-          label="Ventas totales"
-          value={formatoPrecio(ventas)}
-          unit="MXN"
-          tone="green"
-          icon={<DollarSign size={30} />}
-          footer={`${pedidos.length} pedidos · ${pendientes} por despachar`}
-        />
-        <StatCard
-          label="Sets por aprobar"
-          value={String(porAprobar)}
-          unit={porAprobar === 1 ? "set" : "sets"}
-          tone="amber"
-          icon={<ClipboardCheck size={28} />}
-          footer={porAprobar > 0 ? "Esperan tu revisión" : "Todo el catálogo revisado"}
-        />
+        <StatCard label="Usuarios" {...SIN_DATOS} tone="slate" icon={<Users size={28} />} />
+        <StatCard label="Ventas totales" {...SIN_DATOS} tone="green" icon={<DollarSign size={30} />} />
+        <StatCard label="Sets por aprobar" {...SIN_DATOS} tone="amber" icon={<ClipboardCheck size={28} />} />
       </section>
 
-      <StockAlert />
+      {error && sets.length === 0 ? (
+        <ErrorCarga mensaje={error} onReintentar={recargar} />
+      ) : (
+        <StockAlert sets={pocoStock} />
+      )}
 
       <section className="admin-dashboard__actions">
+        {/* Sin `to`: las tarjetas de funciones sin endpoint no llevan a ningún lado */}
         <ActionCard
           title="Usuarios y roles"
-          description="Consulta las cuentas de la tienda, sus compras y cambia el rol de cada una."
+          description="No disponible todavía."
           tone="slate"
           icon={<Users size={28} />}
-          to="/admin/users"
         />
         <ActionCard
           title="Aprobación de sets"
-          description="Aprueba los sets pendientes para publicarlos o retira los que no cumplan."
+          description="No disponible todavía."
           tone="red"
           icon={<ClipboardCheck size={28} />}
-          to="/admin/sets"
         />
         <ActionCard
           title="Moderación de reseñas"
@@ -84,30 +56,11 @@ export default function AdminDashboard() {
         />
       </section>
 
-      <section className="admin-dashboard__pedidos" aria-labelledby="admin-pedidos-titulo">
-        <h2 id="admin-pedidos-titulo">Pedidos recientes</h2>
-        {pedidos.length === 0 ? (
-          <p className="admin-dashboard__vacio">Todavía no hay pedidos en la tienda.</p>
-        ) : (
-          <ul>
-            {pedidos.slice(0, 5).map((p) => (
-              <li key={`${p.cliente}-${p.folio}`}>
-                <div>
-                  <strong>{p.folio}</strong>
-                  <small>
-                    {formatoFecha(p.fecha)} · {p.cliente}
-                  </small>
-                </div>
-                <strong>{formatoPrecio(p.total)} MXN</strong>
-                <OrderStatus estado={p.estado} />
-              </li>
-            ))}
-          </ul>
-        )}
-        <Link to="/admin/users" className="admin-dashboard__ver">
-          Ver compras por usuario
-          <ArrowRight size={15} />
-        </Link>
+      <section aria-labelledby="admin-pedidos-titulo">
+        <h2 id="admin-pedidos-titulo" className="admin-dashboard__subtitulo">
+          Pedidos recientes
+        </h2>
+        <NoDisponible motivo="El servidor aún no permite consultar los pedidos de toda la tienda." />
       </section>
     </div>
   );

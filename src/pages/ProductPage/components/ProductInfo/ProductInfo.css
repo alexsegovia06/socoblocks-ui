@@ -237,8 +237,14 @@
   color: var(--ib-success);
 }
 
-.product-info__coleccion--activo:hover {
+.product-info__coleccion--activo:hover,
+.product-info__coleccion--activo:disabled {
   border-color: #2f9a63;
+}
+
+/* Ya está en la colección: es un estado, no un botón apagado */
+.product-info__coleccion--activo:disabled {
+  opacity: 1;
 }
 
 .product-info__garantia {

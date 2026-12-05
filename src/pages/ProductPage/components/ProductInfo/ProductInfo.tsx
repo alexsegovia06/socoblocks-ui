@@ -6,24 +6,33 @@ import './ProductInfo.css'
 
 interface Props {
   set: SetColeccionable
+  // Calculados en el cliente a partir de las reseñas del set
+  promedio: number
+  cantidadResenas: number
   categoria?: string
   onAgregar: (cantidad: number) => void
   favorito?: boolean
   // Si no se pasa, el corazón no se muestra
   onToggleFavorito?: () => void
+  favoritoOcupado?: boolean
   enColeccion?: boolean
   // Si no se pasa, el botón "Ya lo tengo" no se muestra
-  onToggleColeccion?: () => void
+  onMarcarTengo?: () => void
+  coleccionOcupada?: boolean
 }
 
 export default function ProductInfo({
   set,
+  promedio,
+  cantidadResenas,
   categoria,
   onAgregar,
   favorito = false,
   onToggleFavorito,
+  favoritoOcupado = false,
   enColeccion = false,
-  onToggleColeccion,
+  onMarcarTengo,
+  coleccionOcupada = false,
 }: Props) {
   const [cantidad, setCantidad] = useState(1)
 
@@ -37,8 +46,10 @@ export default function ProductInfo({
         <span className="product-info__categoria">{categoria}</span>
         <span className="product-info__rating">
           <Star size={20} />
-          <strong>{set.rating.toFixed(1)}</strong>
-          <span>({set.resenas} reseñas)</span>
+          <strong>{promedio.toFixed(1)}</strong>
+          <span>
+            ({cantidadResenas} {cantidadResenas === 1 ? 'reseña' : 'reseñas'})
+          </span>
         </span>
       </div>
 
@@ -103,6 +114,7 @@ export default function ProductInfo({
               aria-label={favorito ? 'Quitar de mi wishlist' : 'Guardar en mi wishlist'}
               aria-pressed={favorito}
               className={`product-info__favorito${favorito ? ' product-info__favorito--activo' : ''}`}
+              disabled={favoritoOcupado}
               onClick={onToggleFavorito}
             >
               <Heart size={24} />
@@ -110,12 +122,13 @@ export default function ProductInfo({
           )}
         </div>
 
-        {onToggleColeccion && (
+        {onMarcarTengo && (
+          // La colección no permite quitar sets: una vez dentro, el botón solo informa
           <button
             type="button"
-            title={enColeccion ? 'Quitar de mi colección' : undefined}
             className={`product-info__coleccion${enColeccion ? ' product-info__coleccion--activo' : ''}`}
-            onClick={onToggleColeccion}
+            disabled={enColeccion || coleccionOcupada}
+            onClick={onMarcarTengo}
           >
             <PackageCheck size={20} />
             {enColeccion ? 'En mi colección' : 'Ya lo tengo'}
