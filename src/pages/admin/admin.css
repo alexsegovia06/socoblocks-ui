@@ -182,18 +182,6 @@
   gap: 12px;
 }
 
-.admin-page__avatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--ib-red);
-  font-weight: 700;
-  color: #fff;
-}
-
 .admin-page__miniatura {
   display: grid;
   place-items: center;
@@ -208,17 +196,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.admin-page__select {
-  padding: 7px 10px;
-  border: 1px solid var(--ib-border);
-  border-radius: 10px;
-  background: var(--ib-surface);
-  font-family: inherit;
-  font-size: 13.5px;
-  color: var(--ib-ink);
-  cursor: pointer;
 }
 
 .admin-page__boton {
@@ -254,11 +231,6 @@
 .admin-page__etiqueta--ok {
   background: var(--ib-success-soft);
   color: var(--ib-success);
-}
-
-.admin-page__etiqueta--pendiente {
-  background: var(--ib-warn-soft);
-  color: var(--ib-warn-ink);
 }
 
 .admin-page__etiqueta--off {

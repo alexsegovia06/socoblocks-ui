@@ -131,29 +131,6 @@
   color: var(--ib-muted);
 }
 
-.pedido__datos {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.pedido__datos > div {
-  display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
-  gap: 10px;
-  font-size: 13.5px;
-}
-
-.pedido__datos dt {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.pedido__datos dd {
-  font-weight: 500;
-}
-
 @media (max-width: 1024px) {
   .pedido__resumen {
     gap: 14px;
@@ -206,11 +183,6 @@
 
   .pedido__lineas li {
     font-size: 13px;
-  }
-
-  .pedido__datos > div {
-    grid-template-columns: 1fr;
-    gap: 2px;
   }
 }
 

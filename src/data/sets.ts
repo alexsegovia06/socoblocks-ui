@@ -25,16 +25,23 @@ export interface SetColeccionable {
 
 export interface FiltrosState {
   categorias: CategoriaId[]
-  precioMax: number
+  // null = sin tope de precio
+  precioMax: number | null
   soloStock: boolean
 }
 
 export const PRECIO_MIN = 500
-export const PRECIO_MAX = 1500
+export const PRECIO_PASO = 50
+
+// Extremo derecho del filtro de precio: el set más caro del catálogo, redondeado a un paso del control
+export function topeDePrecio(sets: { precio: number }[]) {
+  const mayor = Math.max(PRECIO_MIN, ...sets.map((s) => s.precio))
+  return PRECIO_MIN + Math.ceil((mayor - PRECIO_MIN) / PRECIO_PASO) * PRECIO_PASO
+}
 
 export const FILTROS_INICIALES: FiltrosState = {
   categorias: [],
-  precioMax: PRECIO_MAX,
+  precioMax: null,
   soloStock: false,
 }
 
@@ -44,15 +51,11 @@ export const CATEGORIAS: Categoria[] = [
   { id: 'entrevistas', nombre: 'Entrevistas de Leyenda', etiqueta: 'Entrevistas' },
 ]
 
-export interface Resena {
-  id: number
-  setId: number
-  autor: string
-  rating: number
-  comentario: string
-}
+export type { Resena } from '../resenas/resenasApi.ts'
+import type { Resena } from '../resenas/resenasApi.ts'
 
-// TODO: reemplazar por la petición al backend cuando exista el endpoint de reseñas.
+// Solo lo usa la moderación del admin (no hay endpoint para listar todas las reseñas).
+// El detalle del set ya usa las reseñas reales: /api/catalogo/{id}/resenas.
 export const RESENAS: Resena[] = [
   {
     id: 1,
@@ -60,6 +63,7 @@ export const RESENAS: Resena[] = [
     autor: 'Juan Pérez',
     rating: 5,
     comentario: '¡Idéntico al video, me encantaron los detalles de la rama rota! Quedó genial en mi repisa de cultura pop.',
+    mia: false,
   },
 ]
 

@@ -1,20 +1,18 @@
 import { Link } from 'react-router'
 import { TriangleAlert } from 'lucide-react'
-import { useCatalogo } from '../../catalogo/useCatalogo.ts'
+import type { SetColeccionable } from '../../data/sets.ts'
 import './StockAlert.css'
 
 interface Props {
+  // Sets con poco stock: el vendedor pasa los de su endpoint, el admin los filtra del catálogo
+  sets: SetColeccionable[]
   // A dónde lleva "Gestionar stock"; sin él, el botón no se muestra
   to?: string
 }
 
-const LIMITE_BAJO = 5
-
-// Avisa de los sets con poco stock o agotados, con los datos reales del catálogo.
-// Si todo está bien surtido, no se muestra.
-export default function StockAlert({ to }: Props) {
-  const { sets } = useCatalogo()
-  const bajos = sets.filter((s) => s.stock > 0 && s.stock <= LIMITE_BAJO)
+// Avisa de los sets con poco stock o agotados. Si no hay ninguno, no se muestra.
+export default function StockAlert({ sets, to }: Props) {
+  const bajos = sets.filter((s) => s.stock > 0)
   const agotados = sets.filter((s) => s.stock === 0)
 
   if (bajos.length === 0 && agotados.length === 0) return null

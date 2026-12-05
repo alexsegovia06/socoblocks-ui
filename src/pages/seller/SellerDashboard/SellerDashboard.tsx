@@ -1,40 +1,41 @@
-import { useMemo } from "react";
-import { Clock, DollarSign, Package, TrendingDown, TrendingUp, Truck } from "lucide-react";
-import { useCatalogo } from "../../../catalogo/useCatalogo.ts";
-import { useEstadoSets } from "../../../catalogo/useEstadoSets.ts";
+import { Clock, DollarSign, Package, Truck } from "lucide-react";
+import ErrorCarga from "../../../components/ErrorCarga/ErrorCarga.tsx";
 import StatCard from "../../../components/StatCard/StatCard.tsx";
 import StockAlert from "../../../components/StockAlert/StockAlert.tsx";
 import ActionCard from "../../../components/ActionCard/ActionCard.tsx";
-import { formatoPrecio } from "../../../data/sets.ts";
-import { leerTodosLosPedidos } from "../../../pedidos/pedidos.ts";
+import { toSet, type SetApi } from "../../../data/mapSet.ts";
+import { useRecurso } from "../../../datos/useRecurso.ts";
+import { RUTA_SETS_VENDEDOR } from "../../../vendedor/vendedorApi.ts";
+import { RUTA_ORDENES_VENDEDOR, type Orden } from "../../../pedidos/pedidosApi.ts";
 import "./SellerDashboard.css";
 
-// Suma de los pedidos de un mes (0 = este mes, -1 = el anterior)
-function ingresosDelMes(pedidos: { fecha: string; total: number }[], desplazamiento: number) {
-  const hoy = new Date();
-  const inicio = new Date(hoy.getFullYear(), hoy.getMonth() + desplazamiento, 1);
-  const fin = new Date(hoy.getFullYear(), hoy.getMonth() + desplazamiento + 1, 1);
-  return pedidos
-    .filter((p) => {
-      const fecha = new Date(p.fecha);
-      return fecha >= inicio && fecha < fin;
-    })
-    .reduce((suma, p) => suma + p.total, 0);
-}
+// Los ingresos todavía no tienen endpoint
+const SIN_DATOS = { value: "—", unit: "", footer: "No disponible todavía" };
 
 export default function SellerDashboard() {
-  const { sets } = useCatalogo();
-  const { estaActivo } = useEstadoSets();
-  // TODO: con el endpoint de pedidos, solo los de los sets de este vendedor
-  const pedidos = useMemo(() => leerTodosLosPedidos(), []);
+  const mios = useRecurso<SetApi[]>(RUTA_SETS_VENDEDOR);
+  const bajos = useRecurso<SetApi[]>(`${RUTA_SETS_VENDEDOR}/bajo-inventario`);
 
-  const esteMes = ingresosDelMes(pedidos, 0);
-  const mesPasado = ingresosDelMes(pedidos, -1);
-  const variacion = mesPasado > 0 ? Math.round(((esteMes - mesPasado) / mesPasado) * 1000) / 10 : null;
+  const ordenes = useRecurso<Orden[]>(RUTA_ORDENES_VENDEDOR);
+  const pendientes = (ordenes.datos ?? []).filter((o) => o.status === "PENDIENTE").length;
+  const sets = mios.datos ?? [];
+  const activos = sets.filter((s) => s.active).length;
+  const ocultos = sets.length - activos;
+  const error = mios.error ?? bajos.error;
 
-  const activos = sets.filter(estaActivo).length;
-  const pendientes = pedidos.filter((p) => p.estado === "PENDIENTE").length;
-  const enCamino = pedidos.filter((p) => p.estado === "ENVIADO").length;
+  function pieActivos() {
+    if (mios.cargando) return "Cargando…";
+    if (mios.error) return "No se pudo cargar";
+    if (sets.length === 0) return "Todavía no tienes sets";
+    return ocultos > 0 ? `${ocultos} ocultos del catálogo` : "Todos publicados";
+  }
+
+  function pieOrdenes() {
+    if (ordenes.cargando) return "Cargando…";
+    if (ordenes.noExiste) return "No disponible todavía";
+    if (ordenes.error) return "No se pudieron cargar";
+    return `${ordenes.datos?.length ?? 0} órdenes en total`;
+  }
 
   return (
     <div className="seller-dashboard">
@@ -44,45 +45,40 @@ export default function SellerDashboard() {
       </header>
 
       <section className="seller-dashboard__stats">
-        <StatCard
-          label="Ingresos del mes"
-          value={formatoPrecio(esteMes)}
-          unit="MXN"
-          tone="green"
-          icon={<DollarSign size={30} />}
-          footer={
-            variacion === null ? (
-              "Sin ventas el mes anterior"
-            ) : (
-              <span
-                className={`seller-dashboard__trend${variacion < 0 ? " seller-dashboard__trend--baja" : ""}`}
-              >
-                {variacion < 0 ? <TrendingDown size={16} /> : <TrendingUp size={16} />}
-                {variacion > 0 ? "+" : ""}
-                {variacion}% vs mes anterior
-              </span>
-            )
-          }
-        />
+        <StatCard label="Ingresos del mes" {...SIN_DATOS} tone="green" icon={<DollarSign size={30} />} />
         <StatCard
           label="Sets activos"
-          value={String(activos)}
+          value={mios.cargando ? "…" : mios.error ? "—" : String(activos)}
           unit={activos === 1 ? "diseño" : "diseños"}
           tone="slate"
           icon={<Package size={28} />}
-          footer={sets.length - activos > 0 ? `${sets.length - activos} ocultos del catálogo` : "Todos publicados"}
+          footer={pieActivos()}
         />
         <StatCard
           label="Órdenes pendientes"
-          value={String(pendientes)}
-          unit="envío(s) por despachar"
+          value={ordenes.cargando ? "…" : ordenes.error ? "—" : String(pendientes)}
+          unit={ordenes.datos ? "por atender" : ""}
           tone="amber"
           icon={<Clock size={28} />}
-          footer={`${enCamino} en camino`}
+          footer={pieOrdenes()}
         />
       </section>
 
-      <StockAlert to="/seller/products?stock=bajo" />
+      {ordenes.error && !ordenes.noExiste && (
+        <ErrorCarga mensaje={ordenes.error} onReintentar={ordenes.reintentar} />
+      )}
+
+      {error ? (
+        <ErrorCarga
+          mensaje={error}
+          onReintentar={() => {
+            mios.reintentar();
+            bajos.reintentar();
+          }}
+        />
+      ) : (
+        <StockAlert sets={(bajos.datos ?? []).map(toSet)} to="/seller/products?stock=bajo" />
+      )}
 
       <section className="seller-dashboard__actions">
         <ActionCard
@@ -94,7 +90,7 @@ export default function SellerDashboard() {
         />
         <ActionCard
           title="Órdenes Recibidas"
-          description="Consulta los pedidos de clientes y actualiza en qué va cada envío."
+          description="Consulta las compras que incluyen tus sets."
           tone="slate"
           icon={<Truck size={28} />}
           to="/seller/orders"

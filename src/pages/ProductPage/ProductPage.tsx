@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../../auth/AuthContext.tsx'
-import { CATEGORIAS, RESENAS } from '../../data/sets.ts'
+import { CATEGORIAS } from '../../data/sets.ts'
 import { useCatalogo } from '../../catalogo/useCatalogo.ts'
-import { useEstadoSets } from '../../catalogo/useEstadoSets.ts'
-import { useResenasOcultas } from '../../resenas/useResenasOcultas.ts'
+import { resumenResenas } from '../../resenas/resenasApi.ts'
+import { useResenas } from '../../resenas/useResenas.ts'
 import { useColection } from '../../colection/useColection.ts'
+import ErrorCarga from '../../components/ErrorCarga/ErrorCarga.tsx'
+import { useYaLoTengo } from '../../listas/useYaLoTengo.ts'
 import { useAgregarAlCarrito } from '../../carrito/useAgregarAlCarrito.ts'
 import { useToast } from '../../toast/ToastContext.tsx'
 import { useWishlist } from '../../wishlist/useWishlist.ts'
@@ -21,9 +23,10 @@ export default function ProductPage() {
   const navigate = useNavigate()
   const wishlist = useWishlist()
   const coleccion = useColection()
+  const yaLoTengo = useYaLoTengo()
   const { sets, cargando, error } = useCatalogo()
-  const { estaActivo } = useEstadoSets()
-  const { estaOculta } = useResenasOcultas()
+  // Reseñas reales del backend (hook antes de los returns tempranos)
+  const datosResenas = useResenas(Number(id))
   const agregarAlCarrito = useAgregarAlCarrito()
   const toast = useToast()
 
@@ -43,13 +46,8 @@ export default function ProductPage() {
     return <Navigate to="/" replace />
   }
 
-  // Un set oculto solo lo pueden abrir el vendedor y el admin (p. ej. desde su tabla de productos)
-  const puedeVerOcultos = user?.role === 'VENDEDOR' || user?.role === 'ADMIN'
-  if (!estaActivo(set) && !puedeVerOcultos) return <Navigate to="/" replace />
-
   const categoria = CATEGORIAS.find((c) => c.id === set.categoria)
-  // Las reseñas que el admin ocultó por moderación no se muestran
-  const resenas = RESENAS.filter((r) => r.setId === set.id && !estaOculta(r.id))
+  const resumen = resumenResenas(datosResenas.resenas)
   const setId = set.id
   const nombre = set.nombre
 
@@ -57,42 +55,39 @@ export default function ProductPage() {
     if (set) agregarAlCarrito(set, cantidad)
   }
 
-  function alternarFavorito() {
+  async function alternarFavorito() {
     if (!user) {
       navigate('/login')
       return
     }
-    const estaba = wishlist.has(setId)
-    wishlist.toggle(setId)
-    if (estaba) {
-      toast.info(`${nombre} se quitó de tu wishlist.`, {
-        accion: { texto: 'Deshacer', onClick: () => wishlist.add(setId) },
-      })
-    } else {
-      toast.exito(`${nombre} se guardó en tu wishlist.`)
+    const fallo = (err: Error) => toast.error(err.message)
+    try {
+      if (wishlist.has(setId)) {
+        await wishlist.quitar(setId)
+        toast.info(`${nombre} se quitó de tu wishlist.`, {
+          accion: { texto: 'Deshacer', onClick: () => void wishlist.agregar(setId).catch(fallo) },
+        })
+      } else {
+        await wishlist.agregar(setId)
+        toast.exito(`${nombre} se guardó en tu wishlist.`)
+      }
+    } catch (err) {
+      fallo(err as Error)
     }
   }
 
-  function alternarColeccion() {
+  function marcarComoTengo() {
     if (!user) {
       navigate('/login')
       return
     }
-    if (coleccion.has(setId)) {
-      coleccion.remove(setId)
-      toast.info(`${nombre} se quitó de tu colección.`, {
-        accion: { texto: 'Deshacer', onClick: () => coleccion.add(setId) },
-      })
-    } else {
-      coleccion.add(setId)
-      wishlist.remove(setId) // si ya lo tienes, deja de ser un deseo
-      toast.exito(`¡${nombre} ya es parte de tu colección!`)
-    }
+    if (set) void yaLoTengo(set)
   }
 
   // Vendedores y admins no tienen wishlist ni colección: para ellos los botones no se muestran
   const puedeGuardar = !user || user.role === 'COLECCIONISTA'
   const enColeccion = coleccion.has(set.id)
+  const errorListas = wishlist.error ?? coleccion.error
 
   return (
     <main className="producto">
@@ -109,19 +104,33 @@ export default function ProductPage() {
         <ProductInfo
           key={`info-${set.id}`}
           set={set}
+          promedio={resumen.promedio}
+          cantidadResenas={resumen.cantidad}
           categoria={categoria?.etiqueta}
           onAgregar={agregar}
           favorito={wishlist.has(set.id)}
           // Un set que ya tienes no se guarda como deseo, por eso se oculta el corazón
-          onToggleFavorito={puedeGuardar && !enColeccion ? alternarFavorito : undefined}
+          onToggleFavorito={puedeGuardar && (!enColeccion || wishlist.has(set.id)) ? alternarFavorito : undefined}
+          favoritoOcupado={wishlist.cargando || !!wishlist.error || wishlist.pendiente(set.id)}
           enColeccion={enColeccion}
-          onToggleColeccion={puedeGuardar ? alternarColeccion : undefined}
+          onMarcarTengo={puedeGuardar ? marcarComoTengo : undefined}
+          coleccionOcupada={coleccion.cargando || !!coleccion.error || coleccion.pendiente(set.id)}
         />
       </section>
 
-      <ProductReviews resenas={resenas} />
+      {errorListas && (
+        <ErrorCarga
+          mensaje={errorListas}
+          onReintentar={() => {
+            wishlist.recargar()
+            coleccion.recargar()
+          }}
+        />
+      )}
 
-      <RelatedSets set={set} catalogo={sets.filter(estaActivo)} onAgregar={(s) => agregarAlCarrito(s)} />
+      <ProductReviews nombreSet={set.nombre} datos={datosResenas} />
+
+      <RelatedSets set={set} catalogo={sets} onAgregar={(s) => agregarAlCarrito(s)} />
     </main>
   )
 }

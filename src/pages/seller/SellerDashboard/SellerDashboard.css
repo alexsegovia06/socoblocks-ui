@@ -28,17 +28,6 @@
   gap: 32px;
 }
 
-.seller-dashboard__trend {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ib-success);
-}
-
-.seller-dashboard__trend--baja {
-  color: var(--ib-danger);
-}
-
 .seller-dashboard__actions {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
